@@ -1,0 +1,40 @@
+# Keep the supplied local challenge data out of GitHub.
+/UZSPACE_Antigravity_Input/
+/uzspace_ch2_new_tashkent_pack.zip
+/uzspace_ch2_new_tashkent_pack/
+**/uzspace_ch2_new_tashkent_pack.zip
+**/uzspace_ch2_new_tashkent_pack/
+**/02_sentinel2/
+
+# Local environments
+.venv/
+venv/
+env/
+ENV/
+
+# Caches and generated tool state
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.coverage
+htmlcov/
+node_modules/
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+.aws/
+secrets/
+credentials.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+
+# outputs/ and publishable derived demo images remain trackable.
