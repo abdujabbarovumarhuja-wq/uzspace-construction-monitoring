@@ -1,0 +1,63 @@
+{
+  "project": "UZSPACE Challenge 2 — New Tashkent Sentinel-2B Baseline",
+  "period_1": "2023-08-17",
+  "period_2": "2025-08-16",
+  "crs_projected": "EPSG:32642",
+  "crs_geographic": "EPSG:4326",
+  "crs_web_mercator": "EPSG:3857",
+  "inputs": {
+    "s2_2023": "UZSPACE_Antigravity_Input/uzspace_ch2_new_tashkent_pack/02_sentinel2/s2_20230817_10m_6band.tif",
+    "s2_2025": "UZSPACE_Antigravity_Input/uzspace_ch2_new_tashkent_pack/02_sentinel2/s2_20250816_10m_6band.tif",
+    "scl_2023": "UZSPACE_Antigravity_Input/uzspace_ch2_new_tashkent_pack/02_sentinel2/s2_20230817_scl.tif",
+    "scl_2025": "UZSPACE_Antigravity_Input/uzspace_ch2_new_tashkent_pack/02_sentinel2/s2_20250816_scl.tif",
+    "aoi": "UZSPACE_Antigravity_Input/uzspace_ch2_new_tashkent_pack/01_aoi/pilot_boundary.gpkg",
+    "osm_roads": "UZSPACE_Antigravity_Input/uzspace_ch2_new_tashkent_pack/03_context/osm_roads.gpkg",
+    "dev_examples": "UZSPACE_Antigravity_Input/uzspace_ch2_new_tashkent_pack/04_validation/dev_examples.gpkg",
+    "validation_gpkg": "UZSPACE_Antigravity_Input/uzspace_ch2_new_tashkent_pack/04_validation/validation_points.gpkg",
+    "validation_csv": "UZSPACE_Antigravity_Input/uzspace_ch2_new_tashkent_pack/04_validation/validation_points.csv"
+  },
+  "masking": {
+    "nodata_s2": 65535,
+    "reflectance_scale": 10000.0,
+    "invalid_scl_classes": [0, 1, 3, 6, 8, 9, 10, 11],
+    "max_mndwi_land": 0.15
+  },
+  "detection_rule": {
+    "name": "A_bsi_guard",
+    "connectivity": 8,
+    "mmu_m2": 1000.0,
+    "morphological_opening": false,
+    "branch_1_veg_to_built": {
+      "max_dndvi": -0.22,
+      "min_dndbi": 0.14,
+      "min_dbright_vis": 0.030,
+      "max_bsi_2025": 0.12,
+      "max_dbsi": 0.24
+    },
+    "branch_2_major_earthworks": {
+      "max_dndvi": -0.20,
+      "min_dbright_vis": 0.080,
+      "min_bright_vis_2025": 0.195,
+      "min_b02_2025": 0.130,
+      "max_dbsi": 0.16
+    },
+    "branch_3_bright_structure": {
+      "min_dbright_vis": 0.050,
+      "min_bright_vis_2025": 0.190,
+      "min_b02_2025": 0.145,
+      "max_dndbi": -0.06,
+      "max_dbsi": -0.02,
+      "max_dndvi": 0.02
+    },
+    "dev_calibration_rationale": "Tuned strictly on 8 dev_examples (DEV-01..DEV-08). Across AOI pixels with dNDVI <= -0.25 (13.26% of AOI, mostly seasonal crop harvesting), median dBSI is +0.287 (p75=+0.390). All 4 dev construction_change points exhibit bounded or negative dBSI (-0.082 to +0.195) and distinct visible brightening/NDBI trajectories, while DEV-08 (400 m2) is below the 1000 m2 MMU. BSI guards suppress seasonal crop-harvesting bare soil from 17.16% down to 2.31% of AOI while retaining 4/4 dev construction_change and 0/3 dev unchanged false positives."
+  },
+  "map_export": {
+    "max_dim_px": 2048,
+    "stretch_percentiles": [2.0, 98.0],
+    "gamma": 1.0
+  },
+  "validation": {
+    "match_distance_m": 10.0
+  },
+  "frozen_before_validation": true
+}

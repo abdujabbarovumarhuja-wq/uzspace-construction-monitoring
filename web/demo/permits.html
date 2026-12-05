@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YerDelta · Demo permit check</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=">
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#0a1018;color:#ecf4ff}*{box-sizing:border-box}body{margin:0}.demo-banner{position:sticky;top:0;z-index:30;padding:10px 16px;background:#362b18;border-bottom:1px solid #f59e0b;color:#ffdc8b;font-size:13px;font-weight:800;letter-spacing:.02em;text-align:center}main{max-width:1060px;margin:auto;padding:clamp(16px,4vw,40px)}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(25px,5vw,43px)}p,small{line-height:1.5;color:#bbcadc}.flag{display:inline-block;border-radius:8px;padding:7px 10px;color:#ffdc8b;background:#362b18;border:1px solid rgba(245,158,11,.45);font-size:13px;font-weight:800;margin-bottom:15px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}button{background:#172334;color:#dce9fa;border:1px solid #354862;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px;font:inherit}button[aria-pressed=true],#run{background:#7ce7d3;color:#071e20;border-color:#7ce7d3;font-weight:750}button:focus-visible,a:focus-visible{outline:2px solid #ffdc8b;outline-offset:2px}.tabs{display:flex;align-items:center;gap:10px;margin:0 0 22px}.tabs a{border:1px solid #354862;padding:9px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}.tabs a[aria-current]{background:#7ce7d3;color:#071e20;border-color:#7ce7d3;font-weight:750}section{padding:clamp(14px,3vw,24px);margin-bottom:14px;background:#101a27;border:1px solid #23364b;border-radius:15px}.grid,.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sub{color:#82ddce}.meta{display:flex;gap:10px 20px;flex-wrap:wrap;margin:12px 0}.canvas{width:100%;height:auto;background:#0b1521;display:block;border-radius:8px}img{width:100%;max-width:500px;display:block;border-radius:8px}figure{margin:0}figcaption{font-size:.85rem;color:#bbcadc;margin:6px 0}.out{margin-top:14px;padding:14px;background:#182638;border-radius:10px}.out strong{display:block;margin-bottom:7px;color:#ffdc8b}.out.good strong{color:#7ce7d3}a{color:#7ce7d3}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+</style>
+<div class="demo-banner" role="note">SYNTHETIC PERMIT RECORDS · DEMO ONLY — Illustrative register only; does not determine real permit or legal status for any location.</div>
+<main>
+<nav class="tabs" aria-label="YerDelta demo navigation"><a href="../">← Map</a><a href="./index.html">AI Imagery</a><a href="./permits.html" aria-current="page">Permit Check</a></nav>
+<span class="flag">SYNTHETIC PERMIT RECORDS · DEMO ONLY</span>
+<h1>YerDelta · Permit check</h1>
+<p>Real satellite change candidates paired with a synthetic demo register. Flagged results require human verification only and do not establish real-world permit or legal status for any location.</p>
+<nav aria-label="Demo sites" id="choices"></nav>
+<div class="grid">
+<section><h2 id="site-title"></h2><p id="signal" class="sub"></p><div class="meta" id="meta"></div><p id="indices"></p><div class="photos" id="photos"></div><p><small>Source: Copernicus Sentinel-2 imagery supplied in the hackathon data pack. The detected area is not a measured building footprint.</small></p></section>
+<section><h2>Check the synthetic demo register</h2><p>Compare the candidate boundary with synthetic demo permitted areas and check the illustrative record status on 16 Aug 2025. Review-only demonstration; no legal conclusions.</p><button id="run">Check demo register</button><div id="result" class="out" role="status" aria-live="polite" hidden></div><div id="map"></div></section>
+</div>
+<p><small>Illustrative rule: an active synthetic demo record must cover at least 80% of the change area. The change could have occurred at any time between the two images. No matching demo permit triggers human review only — never a finding of unauthorized or illegal construction for real locations.</small></p>
+</main>
+<script src="demo_data.js"></script><script src="match.js"></script>
+<script>
+const d=window.YERDELTA_DEMO,$=id=>document.getElementById(id);
+const messages={
+ MATCHED:['Matching demo permit · Synthetic demo only','An active synthetic demo record covers at least 80% of the detected area. Demonstration match only — not a real-world clearance or legal conclusion.'],
+ PARTIAL:['Partial demo overlap · Requires review','An active synthetic demo record covers only part of the changed area. Flagged for human review only; no legal conclusion for any real location.'],
+ NO_MATCH:['No matching demo permit · Requires review','No synthetic demo permit record intersects the detected area. Flagged for human review only; this does not establish permit or legal status for any real location.'],
+ NOT_ACTIVE:['Expired or inactive demo permit · Requires review','An overlapping synthetic demo record is not active on 2025-08-16. Timing of surface change is unknown; flagged for human review only, no legal conclusion.'],
+ NOT_CHECKED:['Permit check skipped · Requires review','Categorized as an uncertain surface change rather than a construction-signal candidate in this demo. Review only; no legal conclusion.'],
+ DATA_UNAVAILABLE:['Geometry unavailable · Requires review','No spatial comparison can be made in this demo.']
+};
+let site=d.sites[0],ran=false;
+function svg(s,records){
+ if(!s.geometry)return '';
+ let [w,b,e,n]=s.preview_bbox;
+ const px=x=>((x-w)/(e-w)*320).toFixed(2),py=y=>((n-y)/(n-b)*235).toFixed(2);
+ const polys=s.geometry.type==='Polygon'?[s.geometry.coordinates]:s.geometry.coordinates;
+ const paths=polys.flatMap(p=>p.map(r=>r.map(([x,y],i)=>(i?'L':'M')+px(x)+' '+py(y)).join(' ')+'Z')).join(' ');
+ const fit=records.filter(r=>r.bbox[0]<e&&r.bbox[2]>w&&r.bbox[1]<n&&r.bbox[3]>b);
+ return '<p style="margin-top:14px"><small>Synthetic boundary diagram · blue: detected area; dashed yellow: synthetic demo permit</small></p><svg class="canvas" viewBox="0 0 320 235" role="img" aria-label="Schematic boundary comparison"><path d="'+paths+'" fill="#28676d" fill-rule="evenodd" stroke="#82ddce" stroke-width="1.8"/>'+fit.map(r=>{
+ const [a,z,c,y]=r.bbox;return '<rect x="'+px(a)+'" y="'+py(y)+'" width="'+(px(c)-px(a))+'" height="'+(py(z)-py(y))+'" fill="none" stroke="#ffcf66" stroke-width="2" stroke-dasharray="5 4"/>';
+ }).join('')+'</svg>';
+}
+function show(s){
+ site=s;ran=false;
+ [...$('choices').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===s.site_id)));
+ $('site-title').textContent=s.site_id;
+ $('signal').textContent=s.source_layer+' · '+(s.signal==='possible_construction'?'Possible construction signal':'Other surface change · cause uncertain');
+ $('meta').textContent=s.area_m2.toLocaleString('en')+' m² | '+s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' | '+s.before+' → '+s.after;
+ $('indices').textContent=Object.entries(s.indices).map(([k,v])=>k+' '+(v>=0?'+':'')+v.toFixed(3)).join(' · ');
+ $('result').hidden=true;$('map').innerHTML=svg(s,[]);
+ $('photos').replaceChildren();
+ const add=(src,label)=>{
+ const f=document.createElement('figure'), i=document.createElement('img'), cap=document.createElement('figcaption');
+ i.alt=label;cap.textContent=label;
+ i.addEventListener('error',()=>{i.remove();cap.textContent=label+' · TIFF crop not generated on this computer.'});
+ i.src=src;f.append(i,cap);$('photos').append(f);
+ };
+ if(s.preview){$('photos').style.gridTemplateColumns='1fr';add(s.preview,'YerDelta map screenshot · left 2023 / right 2025');}
+ else{$('photos').style.gridTemplateColumns='1fr';const f=document.createElement('figure'),cap=document.createElement('figcaption');cap.textContent='No Sentinel-2 PNG crop is bundled in the public repo for '+s.site_id+'. Interactive SVG boundary comparison and spectral deltas remain active below.';f.append(cap);$('photos').append(f);}
+}
+const notes={'RF-CHG-0001':'Active match','RF-CHG-0002':'No matching record','RF-CHG-0003':'Partial coverage','RF-CHG-0004':'Inactive record','CHG-0001':'Non-construction signal'};
+for(const s of d.sites){
+ const b=document.createElement('button');b.textContent=s.site_id+' · '+notes[s.site_id];b.dataset.id=s.site_id;b.onclick=()=>show(s);$('choices').append(b);
+}
+$('run').onclick=()=>{
+ const r=PermitDemo.match(site,d.permits),[head,detail]=messages[r.status];
+ const box=$('result');box.replaceChildren();box.hidden=false;box.classList.toggle('good',r.status==='MATCHED');
+ const title=document.createElement('strong');title.textContent=head;box.append(title,document.createTextNode(detail));
+ for(const p of r.matches){
+  const line=document.createElement('p');line.style.margin='9px 0 0';line.textContent=p.permit_id+' · '+(p.coverage*100).toFixed(1)+'% overlap · '+p.valid_from+' to '+p.valid_to;box.append(line);
+ }
+ $('map').innerHTML=svg(site,r.matches);
+};
+show(site);
+</script>
+</html>

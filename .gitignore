@@ -37,4 +37,31 @@ service-account*.json
 *.pfx
 *.ppk
 
-# outputs/ and publishable derived demo images remain trackable.
+# Local workspace notes, IDE/agent metadata, and test artifacts
+.serena/
+review/
+work/
+release/
+web/DESIGN.md
+web/screenshots/
+handoff/preview/
+handoff/STATUS.md
+handoff/WEB_CONTRACT.md
+handoff/README_NOTES_EN.md
+handoff/validation_diagnostics.csv
+
+# Locally generated map renders, unconfirmed experimental layers, weights & archives
+handoff/map-data/*.png
+handoff/map-data/*.json
+handoff/map-data/*.geojson
+web/demo/imagery/*.png
+web/demo/images/*.png
+*.zip
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# outputs/, pipeline/, web/ source code, and tests/ remain tracked.

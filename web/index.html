@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YerDelta · New Tashkent — Satellite change review</title>
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./compare-view.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <path d="M9 3v18"></path>
+          <path d="M3 12h18"></path>
+          <circle cx="15" cy="8" r="2.2"></circle>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>YerDelta · New Tashkent</h1>
+        <p class="subtitle">Satellite change review</p>
+      </div>
+    </div>
+    <nav class="topbar-nav" aria-label="YerDelta views">
+      <a class="nav-link is-current" href="./index.html" aria-current="page">Map</a>
+      <a class="nav-link" href="./demo/index.html">AI Imagery</a>
+      <a class="nav-link" href="./demo/permits.html">Permit Check</a>
+    </nav>
+    <div class="topbar-actions">
+      <span id="dataset-badge" class="status-pill mono" aria-live="polite">Loading…</span>
+      <button id="btn-outlines" type="button" class="btn btn-secondary" aria-pressed="false">Hide outlines</button>
+      <button id="btn-fit" type="button" class="btn btn-secondary">Fit AOI</button>
+      <button id="btn-example" type="button" class="btn btn-primary">Show example</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="map-stage" aria-label="New Tashkent Sentinel-2 change map">
+      <canvas
+        id="map-canvas"
+        tabindex="0"
+        role="application"
+        aria-label="Sentinel-2 satellite imagery and review candidate polygons. Drag or use arrow keys to pan, scroll or press plus and minus to zoom."
+      ></canvas>
+
+      <div id="compare-ui-root" class="compare-ui-root" hidden></div>
+
+      <div id="date-toolbar" class="date-toolbar" role="group" aria-label="Imagery date view">
+        <button type="button" class="seg-btn" data-mode="before" aria-pressed="false">Before · Aug 17, 2023</button>
+        <button type="button" class="seg-btn is-active" data-mode="after" aria-pressed="true">After · Aug 16, 2025</button>
+        <button type="button" class="seg-btn" data-mode="compare" aria-pressed="false">Compare</button>
+      </div>
+
+      <div class="zoom-stack" role="group" aria-label="Map zoom controls">
+        <button id="btn-zoom-in" type="button" class="icon-btn" aria-label="Zoom in">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button id="btn-zoom-out" type="button" class="icon-btn" aria-label="Zoom out">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button id="btn-zoom-fit" type="button" class="icon-btn" aria-label="Reset map view to full pilot area">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="map-legend" aria-label="Map legend and scale">
+        <div class="legend-item">
+          <span class="swatch swatch-amber" aria-hidden="true"></span>
+          <span>Requires review</span>
+        </div>
+        <div class="legend-item">
+          <span class="swatch swatch-teal" aria-hidden="true"></span>
+          <span>Selected</span>
+        </div>
+        <div class="scale-wrap">
+          <span id="scale-line" class="scale-line" aria-hidden="true"></span>
+          <span id="scale-label" class="mono">—</span>
+        </div>
+        <span id="cursor-coords" class="coords-readout mono" hidden></span>
+      </div>
+
+      <div id="map-tooltip" class="map-tooltip" hidden aria-hidden="true"></div>
+
+      <div id="loading-overlay" class="overlay-card" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <div>
+          <p class="overlay-title">Loading Sentinel-2 imagery &amp; review queue…</p>
+          <p id="loading-detail" class="overlay-detail mono">Reading local map-data assets</p>
+        </div>
+      </div>
+
+      <div id="error-panel" class="overlay-card error-card" role="alert" hidden>
+        <div>
+          <p class="overlay-title">Local map data unavailable</p>
+          <p id="error-message" class="overlay-detail"></p>
+          <ul id="error-list" class="error-list mono"></ul>
+          <p class="overlay-hint">Serve the repository root via local HTTP and ensure <span class="mono">handoff/map-data/</span> contains all four verified assets (run <span class="mono">python -m pipeline.run_pipeline --mode map</span> with the local challenge data pack).</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-panel" aria-label="Review queue and site details">
+      <div class="search-box">
+        <div class="layer-switcher" role="group" aria-label="Candidate detection layer">
+          <button type="button" id="btn-layer-rule" class="layer-btn is-active" data-layer="rule" aria-pressed="true">Rule-based · 3,350</button>
+          <button type="button" id="btn-layer-ai" class="layer-btn" data-layer="ai" aria-pressed="false">AI candidates · 1,465</button>
+        </div>
+        <p id="layer-caption" class="layer-caption" hidden>Precomputed locally with Random Forest · Requires review</p>
+        <div id="layer-notice" class="layer-notice" role="alert" hidden>
+          <span id="layer-notice-text"></span>
+          <button type="button" id="btn-dismiss-notice" class="layer-notice-close" aria-label="Dismiss notice">×</button>
+        </div>
+        <div class="category-controls">
+          <div class="category-header">
+            <span class="category-label">Signal group (estimated)</span>
+            <button type="button" id="btn-category-all" class="clear-filter-btn is-active" data-category="all" aria-pressed="true">All changes · 3,350</button>
+          </div>
+          <div class="category-tabs" role="group" aria-label="Filter changes by observed signal group">
+            <button type="button" id="btn-cat-construction" class="cat-tab" data-category="construction" aria-pressed="false">
+              <span class="cat-tab-label">Possible construction</span>
+              <span id="count-cat-construction" class="cat-count mono">—</span>
+            </button>
+            <button type="button" id="btn-cat-vegetation" class="cat-tab" data-category="vegetation_other" aria-pressed="false">
+              <span class="cat-tab-label">Vegetation &amp; other changes</span>
+              <span id="count-cat-vegetation" class="cat-count mono">—</span>
+            </button>
+          </div>
+        </div>
+        <label id="search-label" for="site-search" class="sr-only">Search all 3,350 Rule-based sites by ID, rank, or type</label>
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="site-search"
+            type="search"
+            placeholder="Search all sites (e.g. CHG-0242)"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button id="btn-clear-search" type="button" class="clear-btn" aria-label="Clear search" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="queue-status" class="queue-status" aria-live="polite">Loading review queue…</div>
+      </div>
+
+      <div id="panel-scroll" class="panel-scroll">
+        <section id="detail-card" class="detail-card" aria-label="Selected site details" hidden>
+          <div class="detail-header">
+            <div class="detail-title-group">
+              <h2 id="detail-id" class="mono">—</h2>
+              <span id="detail-status" class="badge-review">Requires review</span>
+              <span id="detail-validation-tag" class="badge-example" hidden>Validation example</span>
+            </div>
+            <button id="btn-close-detail" type="button" class="detail-close" aria-label="Close site details">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <p id="detail-layer-note" class="layer-subnote" hidden>Precomputed locally with Random Forest · Requires review</p>
+          <p class="permit-subnote">Permit status not verified.</p>
+          <p class="changed-area-line">
+            <span class="area-label">Changed area:</span>
+            <span id="detail-area" class="mono">—</span>
+          </p>
+
+          <div id="detail-signal-box" class="signal-box">
+            <div class="signal-box-head">
+              <span class="signal-kicker">Signal group</span>
+              <span id="detail-signal-badge" class="signal-pill">—</span>
+            </div>
+            <p id="detail-signal-why" class="signal-why">—</p>
+          </div>
+
+          <dl class="human-summary">
+            <div class="hs-row">
+              <dt>2023</dt>
+              <dd id="detail-2023">—</dd>
+            </div>
+            <div class="hs-row">
+              <dt>2025</dt>
+              <dd id="detail-2025">—</dd>
+            </div>
+            <div class="hs-row">
+              <dt>What changed?</dt>
+              <dd id="detail-what-changed">—</dd>
+            </div>
+          </dl>
+
+          <div class="detail-actions">
+            <button id="btn-center-site" type="button" class="btn btn-secondary btn-sm">Center on site</button>
+            <button id="btn-compare-site" type="button" class="btn btn-teal-ghost btn-sm">Compare 2023 vs 2025</button>
+          </div>
+
+          <details id="tech-details" class="tech-details">
+            <summary>Technical details</summary>
+            <dl class="detail-grid">
+              <div>
+                <dt>Priority rank</dt>
+                <dd id="detail-rank" class="mono">—</dd>
+              </div>
+              <div>
+                <dt>Auto class</dt>
+                <dd id="detail-type">—</dd>
+              </div>
+              <div>
+                <dt>Location</dt>
+                <dd id="detail-coords" class="mono">—</dd>
+              </div>
+              <div>
+                <dt>Period</dt>
+                <dd id="detail-period" class="mono">—</dd>
+              </div>
+              <div id="detail-rf-model-row" hidden>
+                <dt>Model</dt>
+                <dd id="detail-rf-model" class="mono">—</dd>
+              </div>
+              <div id="detail-rf-score-row" hidden>
+                <dt>Surface-change score</dt>
+                <dd id="detail-rf-score" class="mono">—</dd>
+              </div>
+            </dl>
+            <div class="detail-block">
+              <p class="block-label">Ranking note</p>
+              <p id="detail-reason" class="block-text">—</p>
+            </div>
+            <div class="detail-block">
+              <p class="block-label">Spectral indices &amp; caveats</p>
+              <p id="detail-evidence" class="block-text block-muted">—</p>
+            </div>
+          </details>
+        </section>
+
+        <div class="queue-section-head">
+          <h2 id="queue-heading">Priority queue · Top 20</h2>
+          <span id="queue-subnote" class="mono">Sorted by rank</span>
+        </div>
+
+        <ul id="queue-list" class="queue-list" role="list"></ul>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <p id="empty-title" class="empty-title">No matching candidate sites</p>
+          <p id="empty-desc" class="empty-desc">Search by site ID (<span class="mono">CHG-0078</span>, <span class="mono">CHG-0242</span>), priority rank, or change type.</p>
+          <div class="empty-actions">
+            <button id="btn-suggest-1" type="button" class="chip-btn mono" data-suggest="CHG-0078">Try CHG-0078</button>
+            <button id="btn-suggest-2" type="button" class="chip-btn mono" data-suggest="CHG-0242">Try CHG-0242</button>
+            <button type="button" id="btn-empty-clear-filter" class="chip-btn chip-btn-teal" hidden>Clear filter</button>
+            <button type="button" id="btn-empty-clear" class="chip-btn">Clear search</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="panel-footer">
+        <p class="legal-notice">Satellite imagery flags changes for review; it does not establish permit status.</p>
+        <p class="attribution">Imagery: Copernicus Sentinel-2 (2023, 2025) · Context: OpenStreetMap (ODbL)</p>
+      </footer>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

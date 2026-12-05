@@ -1,0 +1,9 @@
+numpy
+scipy
+rasterio
+geopandas
+shapely
+pyproj
+pandas
+pillow
+pyogrio

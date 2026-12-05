@@ -1,0 +1,9 @@
+metric,value,unit,notes
+candidate_change_sites_count,3350,count,Minimum Mapping Unit >= 1000 m2 in EPSG:32642 (8-connected)
+candidate_change_total_area_m2,12176200.0,m2,Computed in EPSG:32642 strictly inside pilot_boundary.gpkg
+candidate_change_total_area_ha,1217.62,ha,Total area divided by 10000
+diag_supported_detections,2,count,Reference=construction_change / Queue=requires_review (<=10 m)
+diag_false_positives,0,count,Reference=unchanged / Queue=requires_review (<=10 m)
+diag_missed_changes,8,count,Reference=construction_change / Not flagged
+diag_correctly_unchanged,10,count,Reference=unchanged / Not flagged
+diag_uncertain_cases,6,count,Reference=uncertain (all 6 points counted here per Challenge rules)

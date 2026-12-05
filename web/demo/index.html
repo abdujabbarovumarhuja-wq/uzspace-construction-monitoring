@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YerDelta · AI Imagery</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=">
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#0a1018;color:#ecf4ff}*{box-sizing:border-box}html.lb-open,body.lb-open{overflow:hidden}[hidden]{display:none!important}body{margin:0}main{max-width:1120px;margin:auto;padding:clamp(16px,4vw,40px)}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(26px,5vw,45px)}p,small{line-height:1.5;color:#b9c9db}nav,.controls,.sites{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 22px}.tabs a,button{color:#dce9fa;background:#172334;border:1px solid #354862;border-radius:10px;padding:10px 14px;min-height:44px;font:inherit;cursor:pointer;text-decoration:none}.tabs a[aria-current],button[aria-pressed=true]{background:#7ce7d3;color:#071e20;border-color:#7ce7d3;font-weight:750}:focus-visible{outline:2px solid #ffdc8b;outline-offset:2px}.flag{display:inline-block;color:#ffdc8b;background:#372b15;border-radius:8px;padding:7px 10px;margin-bottom:14px;font-size:13px;font-weight:800}.panel{background:#101a27;padding:clamp(12px,3vw,24px);border:1px solid #26374e;border-radius:15px}.panes{display:grid;grid-template-columns:1fr 1fr;gap:14px}.date{margin-top:20px;color:#a2d8ce;font-weight:700}figure{margin:0;min-width:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.thumb-btn{position:relative;display:block;width:100%;min-height:44px;padding:0;border:1px solid #2b3f5a;border-radius:8px;overflow:hidden;background:#182638;cursor:zoom-in;transition:border-color 140ms ease,transform 140ms ease}.thumb-btn:hover{border-color:#7ce7d3}.thumb-btn:disabled{cursor:default;opacity:.75}.thumb-btn img{width:100%;height:auto;display:block;background:#182638}.expand-badge{position:absolute;right:8px;bottom:8px;width:28px;height:28px;display:grid;place-items:center;border-radius:7px;background:rgba(10,16,24,.82);border:1px solid rgba(220,233,250,.35);color:#ecf4ff;pointer-events:none;transition:background-color 140ms ease,color 140ms ease,border-color 140ms ease}.thumb-btn:hover .expand-badge{background:#7ce7d3;color:#071e20;border-color:#7ce7d3}figcaption{margin:8px 0;color:#d1dcec;font-size:.85rem}a{color:#7ce7d3}.lightbox{position:fixed;inset:0;z-index:100;width:100vw;height:100dvh;display:flex;flex-direction:column;background:rgba(6,11,18,.94);backdrop-filter:blur(6px)}.lb-bar{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px clamp(12px,3vw,24px);background:rgba(10,16,24,.96);border-bottom:1px solid #26374e}.lb-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;flex:1}.lb-title{font-size:15px;color:#ecf4ff;line-height:1.3}.lb-type{font-size:13px;color:#a2d8ce;font-weight:600;line-height:1.3}.lb-flag{display:inline-block;padding:4px 9px;border-radius:6px;background:#372b15;border:1px solid rgba(255,220,139,.4);color:#ffdc8b;font-size:12px;font-weight:800;line-height:1.25;max-width:100%}.lb-close{min-width:44px;min-height:44px;padding:8px 14px;flex-shrink:0;font-weight:700}.lb-close:hover{border-color:#7ce7d3;color:#7ce7d3}.lb-stage{flex:1 1 auto;min-height:0;container-type:size;display:grid;place-items:center;padding:clamp(8px,2vw,20px);overflow:hidden;cursor:zoom-out}.lb-img{width:min(100cqw,100cqh);height:min(100cqw,100cqh);object-fit:contain;display:block;border-radius:8px;border:1px solid #26374e;background:#182638;box-shadow:0 18px 50px rgba(0,0,0,.65);cursor:default}@media(max-width:680px){.panes{grid-template-columns:1fr}.tabs a,button:not(.thumb-btn){padding:8px 11px}.lb-bar{gap:8px;padding:10px 12px}.lb-title{font-size:14px}.lb-type,.lb-flag{font-size:11.5px}}
+</style></head>
+<body><main id="main-content">
+<nav class="tabs" aria-label="YerDelta demo navigation"><a href="../">← Map</a><a href="./index.html" aria-current="page">AI Imagery</a><a href="./permits.html">Permit Check</a></nav>
+<span class="flag">AI-ENHANCED PREVIEW · NOT USED FOR DETECTION</span>
+<h1>AI Imagery</h1><p>Compare the same place before and after. The original Sentinel-2 image always stays visible next to the selected render. Click or tap any thumbnail for full-screen inspection.</p>
+<div class="sites" id="sites" aria-label="Imagery examples"></div>
+<section class="panel" aria-labelledby="case-title">
+<h2 id="case-title"></h2><p id="caveat"></p>
+<div class="controls" aria-label="Comparison mode"><button id="original" type="button">Original only</button><button id="bicubic" type="button">Bicubic</button><button id="opensr" type="button">ESA OpenSR</button></div>
+<div class="panes" id="panes" aria-live="polite"></div>
+<p><small>Source: Copernicus Sentinel-2. AI output is a visualization from 10 m data, not a new satellite acquisition or a source for permit decisions.</small></p>
+<a id="sheet" rel="noopener" target="_blank">Open side-by-side comparison</a>
+</section></main>
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+ <div class="lb-bar">
+  <div class="lb-info">
+   <strong id="lb-title" class="lb-title"></strong>
+   <span id="lb-type" class="lb-type"></span>
+   <span id="lb-opensr-flag" class="lb-flag" hidden>AI-enhanced preview · Not used for detection</span>
+  </div>
+  <button id="lb-close" type="button" class="lb-close" aria-label="Close full-screen viewer">× Close</button>
+ </div>
+ <div id="lb-stage" class="lb-stage">
+  <img id="lb-img" class="lb-img" alt="">
+ </div>
+</div>
+<script src="imagery/data.js"></script><script>
+'use strict';
+const get=id=>document.getElementById(id), data=window.YD_IMAGERY;
+const modes={original:'Original · 10 m',bicubic:'Bicubic · interpolation',opensr:'AI-enhanced preview · ESA OpenSR'};
+let selected=data[0], mode='original', lastTrigger=null;
+const mainEl=get('main-content'), lb=get('lightbox'), lbStage=get('lb-stage'), lbClose=get('lb-close'), lbImg=get('lb-img'), lbTitle=get('lb-title'), lbType=get('lb-type'), lbFlag=get('lb-opensr-flag');
+function createExpandBadge(){
+ const badge=document.createElement('span');
+ badge.className='expand-badge';
+ badge.setAttribute('aria-hidden','true');
+ badge.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+ return badge;
+}
+function openLightbox(info){
+ lastTrigger=info.trigger||document.activeElement;
+ lbTitle.textContent=info.siteId+' · '+info.period+' · '+info.date;
+ lbType.textContent=info.label;
+ lbFlag.hidden=info.imageMode!=='opensr';
+ lbImg.src=info.src;
+ lbImg.alt=info.siteId+' '+info.period+' ('+info.date+') — '+info.label;
+ if(mainEl)mainEl.inert=true;
+ document.documentElement.classList.add('lb-open');
+ document.body.classList.add('lb-open');
+ lb.hidden=false;
+ lbClose.focus();
+}
+function closeLightbox(){
+ if(lb.hidden)return;
+ lb.hidden=true;
+ if(mainEl)mainEl.inert=false;
+ document.documentElement.classList.remove('lb-open');
+ document.body.classList.remove('lb-open');
+ if(lastTrigger&&lastTrigger.isConnected&&typeof lastTrigger.focus==='function'){
+  lastTrigger.focus();
+ }
+ lastTrigger=null;
+}
+lbClose.addEventListener('click',closeLightbox);
+lb.addEventListener('click',e=>{
+ if(e.target===lb||e.target===lbStage)closeLightbox();
+});
+document.addEventListener('keydown',e=>{
+ if(lb.hidden)return;
+ if(e.key==='Escape'){
+  e.preventDefault();
+  closeLightbox();
+ }else if(e.key==='Tab'){
+  e.preventDefault();
+  lbClose.focus();
+ }
+});
+function figure(src,label,meta){
+ const el=document.createElement('figure'),btn=document.createElement('button'),pic=document.createElement('img'),badge=createExpandBadge(),cap=document.createElement('figcaption');
+ btn.type='button';btn.className='thumb-btn';
+ btn.setAttribute('aria-label','Open full-screen view: '+meta.siteId+', '+meta.period+' '+meta.date+', '+label);
+ btn.dataset.siteId=meta.siteId;btn.dataset.period=meta.period;btn.dataset.date=meta.date;btn.dataset.imageMode=meta.imageMode;btn.dataset.src=src;
+ pic.width=512;pic.height=512;pic.alt='';
+ cap.textContent=label;
+ pic.onerror=()=>{pic.remove();badge.remove();btn.disabled=true;cap.textContent=label+' · image unavailable';};
+ btn.onclick=()=>{if(!btn.disabled)openLightbox({src,label,siteId:meta.siteId,period:meta.period,date:meta.date,imageMode:meta.imageMode,trigger:btn});};
+ pic.src=src;btn.append(pic,badge);el.append(btn,cap);return el;
+}
+function update(){
+ get('case-title').textContent=selected.id+' · '+selected.title;get('caveat').textContent=selected.note;
+ for(const m of Object.keys(modes))get(m).setAttribute('aria-pressed',String(m===mode));
+ for(const b of get('sites').children)b.setAttribute('aria-pressed',String(b.dataset.id===selected.id));
+ get('sheet').href=selected.comparison;get('panes').replaceChildren();
+ for(const [i,date] of [selected.dates.before,selected.dates.after].entries()){
+   const slot=document.createElement('div'),heading=document.createElement('h3'),pair=document.createElement('div'),period=i?'After':'Before';
+   heading.className='date';heading.textContent=period+' · '+date;
+   pair.className=mode==='original'?'':'pair';
+   pair.append(figure(selected.files.original[i],modes.original,{siteId:selected.id,period,date,imageMode:'original'}));
+   if(mode!=='original')pair.append(figure(selected.files[mode][i],modes[mode],{siteId:selected.id,period,date,imageMode:mode}));
+   slot.append(heading,pair);get('panes').append(slot);
+ }
+}
+for(const s of data){
+ const b=document.createElement('button');b.type='button';b.textContent=s.id;b.dataset.id=s.id;
+ b.onclick=()=>{selected=s;mode='original';update();};get('sites').append(b);
+}
+for(const m of Object.keys(modes))get(m).onclick=()=>{mode=m;update();};
+update();
+</script></body></html>
