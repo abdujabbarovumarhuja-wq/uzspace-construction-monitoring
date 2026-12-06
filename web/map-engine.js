@@ -3,6 +3,8 @@
  * Exact projection parity with EPSG:3857 PNGs & imagery.json bounds.
  */
 
+import { getFootprintRenderSpecForDate, resolveFootprintDateSlot } from "./footprint-utils.js";
+
 const DEG_TO_RAD = Math.PI / 180;
 const EARTH_RADIUS_M = 6378137;
 const AOI_CENTER_LAT = 41.26;
@@ -78,6 +80,8 @@ export class SatelliteMap {
     this.siteById = new Map();
     this.overlayCanvas = null;
     this.outlinesVisible = true;
+    this.footprintVisible = true;
+    this.activeFootprint = null;
     this.selectedId = null;
     this.hoveredId = null;
 
@@ -167,17 +171,17 @@ export class SatelliteMap {
     return off;
   }
 
-  _prepareFeature(feat) {
-    const geom = feat.geometry;
-    const rawPolys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
+  _projectGeometry(geom) {
+    if (!geom || !geom.coordinates || !this.bounds) return [];
+    const rawPolys =
+      geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : [];
+    const dxSpan = this.mxEast - this.mxWest;
+    const dySpan = this.myNorth - this.mySouth;
     const polygons = [];
     let minU = Infinity;
     let minV = Infinity;
     let maxU = -Infinity;
     let maxV = -Infinity;
-
-    const dxSpan = this.mxEast - this.mxWest;
-    const dySpan = this.myNorth - this.mySouth;
 
     for (const polyRings of rawPolys) {
       const rings = [];
@@ -197,8 +201,18 @@ export class SatelliteMap {
       }
       polygons.push(rings);
     }
+    return { polygons, bbox: { minU, minV, maxU, maxV } };
+  }
+
+  _prepareFeature(feat) {
+    const geom = feat.geometry;
+    const projected = this._projectGeometry(geom);
+    const polygons = projected.polygons || [];
+    const bbox = projected.bbox || { minU: 0, minV: 0, maxU: 0, maxV: 0 };
 
     const p = feat.properties;
+    const dxSpan = this.mxEast - this.mxWest;
+    const dySpan = this.myNorth - this.mySouth;
     const repU = (mercX(p.lon) - this.mxWest) / dxSpan;
     const repV = (this.myNorth - mercY(p.lat)) / dySpan;
 
@@ -207,7 +221,7 @@ export class SatelliteMap {
       props: p,
       id: p.site_id,
       polygons,
-      bbox: { minU, minV, maxU, maxV },
+      bbox,
       repU,
       repV,
     };
@@ -275,17 +289,29 @@ export class SatelliteMap {
     if (!site) return null;
     this.selectedId = site.id;
 
-    const { minU, minV, maxU, maxV } = site.bbox;
+    let { minU, minV, maxU, maxV } = site.bbox;
+    if (this.activeFootprint && this.activeFootprint.siteId === site.id && this.activeFootprint.bbox) {
+      const fb = this.activeFootprint.bbox;
+      if (Number.isFinite(fb.minU)) {
+        minU = Math.min(minU, fb.minU);
+        minV = Math.min(minV, fb.minV);
+        maxU = Math.max(maxU, fb.maxU);
+        maxV = Math.max(maxV, fb.maxV);
+      }
+    }
     this.centerU = (minU + maxU) / 2;
     this.centerV = (minV + maxV) / 2;
 
     const spanU = Math.max(maxU - minU, 0.004);
     const spanV = Math.max(maxV - minV, 0.004);
     const base = this._baseScale();
-    const targetScaleU = (this.cssWidth * 0.15) / (spanU * this.imgW);
-    const targetScaleV = (this.cssHeight * 0.15) / (spanV * this.imgH);
+    const hasWideFootprint =
+      this.activeFootprint && this.activeFootprint.siteId === site.id && this.activeFootprint.bbox;
+    const frac = hasWideFootprint ? 0.24 : 0.15;
+    const targetScaleU = (this.cssWidth * frac) / (spanU * this.imgW);
+    const targetScaleV = (this.cssHeight * frac) / (spanV * this.imgH);
     const desiredZoom = Math.min(targetScaleU, targetScaleV) / Math.max(base, 1e-6);
-    this.zoom = Math.max(4.5, Math.min(9.5, desiredZoom));
+    this.zoom = Math.max(3.6, Math.min(9.5, desiredZoom));
 
     this.requestRender();
     this._emitView();
@@ -294,6 +320,58 @@ export class SatelliteMap {
 
   setOutlinesVisible(visible) {
     this.outlinesVisible = Boolean(visible);
+    this.requestRender();
+  }
+
+  setFootprintVisible(visible) {
+    this.footprintVisible = Boolean(visible);
+    this.requestRender();
+  }
+
+  setActiveFootprint(spec) {
+    const allow23 =
+      spec &&
+      spec.geom2023 &&
+      (spec.area2023 === undefined ||
+        (typeof spec.area2023 === "number" && Number.isFinite(spec.area2023) && spec.area2023 > 0));
+    const allow25 =
+      spec &&
+      spec.geom2025 &&
+      (spec.area2025 === undefined ||
+        (typeof spec.area2025 === "number" && Number.isFinite(spec.area2025) && spec.area2025 > 0));
+    if (!spec || (!allow23 && !allow25)) {
+      this.activeFootprint = null;
+      this.requestRender();
+      return;
+    }
+    const p23 = allow23 ? this._projectGeometry(spec.geom2023) : null;
+    const p25 = allow25 ? this._projectGeometry(spec.geom2025) : null;
+    const polys2023 = p23 && p23.polygons ? p23.polygons : [];
+    const polys2025 = p25 && p25.polygons ? p25.polygons : [];
+    if (!polys2023.length && !polys2025.length) {
+      this.activeFootprint = null;
+      this.requestRender();
+      return;
+    }
+    let minU = Infinity;
+    let minV = Infinity;
+    let maxU = -Infinity;
+    let maxV = -Infinity;
+    for (const part of [p23, p25]) {
+      if (part && part.polygons && part.polygons.length && Number.isFinite(part.bbox.minU)) {
+        minU = Math.min(minU, part.bbox.minU);
+        minV = Math.min(minV, part.bbox.minV);
+        maxU = Math.max(maxU, part.bbox.maxU);
+        maxV = Math.max(maxV, part.bbox.maxV);
+      }
+    }
+    this.activeFootprint = {
+      siteId: spec.siteId,
+      sourceLayer: spec.sourceLayer,
+      polys2023,
+      polys2025,
+      bbox: Number.isFinite(minU) ? { minU, minV, maxU, maxV } : null,
+    };
     this.requestRender();
   }
 
@@ -468,30 +546,9 @@ export class SatelliteMap {
 
     ctx.imageSmoothingEnabled = this.zoom < 4.5;
 
-    if (this.mode === "before") {
-      ctx.drawImage(this.beforeImg, dx, dy, dw, dh);
-    } else if (this.mode === "after") {
-      ctx.drawImage(this.afterImg, dx, dy, dw, dh);
-    } else {
-      const splitX = Math.round(cw * this.splitRatio);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, splitX, ch);
-      ctx.clip();
-      ctx.drawImage(this.beforeImg, dx, dy, dw, dh);
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(splitX, 0, cw - splitX, ch);
-      ctx.clip();
-      ctx.drawImage(this.afterImg, dx, dy, dw, dh);
-      ctx.restore();
-    }
-
     const tl = this.screenToUv(0, 0);
     const br = this.screenToUv(cw, ch);
-    this.drawOverlaysForView(ctx, {
+    const view = {
       dx,
       dy,
       dw,
@@ -501,12 +558,66 @@ export class SatelliteMap {
       vMaxU: br.u,
       vMinV: tl.v,
       vMaxV: br.v,
-    });
+    };
+
+    if (this.mode === "before") {
+      ctx.drawImage(this.beforeImg, dx, dy, dw, dh);
+      this.drawOverlaysForView(ctx, { ...view, footprintDate: "before" });
+    } else if (this.mode === "after") {
+      ctx.drawImage(this.afterImg, dx, dy, dw, dh);
+      this.drawOverlaysForView(ctx, { ...view, footprintDate: "after" });
+    } else {
+      const splitX = Math.max(0, Math.min(cw, Math.round(cw * this.splitRatio)));
+      if (splitX > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, splitX, ch);
+        ctx.clip();
+        ctx.drawImage(this.beforeImg, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      if (splitX < cw) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(splitX, 0, cw - splitX, ch);
+        ctx.clip();
+        ctx.drawImage(this.afterImg, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      this.drawCandidateOverlays(ctx, view);
+
+      if (splitX > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, splitX, ch);
+        ctx.clip();
+        this.drawFootprintContoursForDate(ctx, view, "before");
+        ctx.restore();
+      }
+
+      if (splitX < cw) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(splitX, 0, cw - splitX, ch);
+        ctx.clip();
+        this.drawFootprintContoursForDate(ctx, view, "after");
+        ctx.restore();
+      }
+    }
   }
 
-  drawOverlaysForView(ctx, { dx, dy, dw, dh, zoom, vMinU, vMaxU, vMinV, vMaxV }) {
-    if (!this.outlinesVisible) return;
+  drawOverlaysForView(ctx, view) {
+    this.drawCandidateOverlays(ctx, view);
+    const slot = resolveFootprintDateSlot(view.footprintDate, this.mode);
+    if (slot) {
+      this.drawFootprintContoursForDate(ctx, view, slot);
+    }
+  }
 
+  drawCandidateOverlays(ctx, { dx, dy, dw, dh, zoom, vMinU, vMaxU, vMinV, vMaxV }) {
+    if (!this.outlinesVisible) return;
     // Draw non-selected polygons: blit cached offscreen overlay at overview/mid zoom,
     // or draw viewport-culled per-site vectors when zoomed in.
     let selectedSite = this.selectedId ? this.siteById.get(this.selectedId) || null : null;
@@ -574,8 +685,27 @@ export class SatelliteMap {
     }
   }
 
-  _traceSitePath(ctx, site, dx, dy, dw, dh) {
-    for (const rings of site.polygons) {
+  drawFootprintContoursForDate(ctx, { dx, dy, dw, dh }, footprintDate) {
+    // Draw date-matched manual/visual site footprint contour ONLY for exact matching selected site
+    const fp = this.activeFootprint;
+    if (!this.footprintVisible || !fp || !this.selectedId || fp.siteId !== this.selectedId) return;
+    const spec = getFootprintRenderSpecForDate(fp, footprintDate);
+    if (!spec) return;
+
+    ctx.save();
+    ctx.beginPath();
+    this._tracePolygonsPath(ctx, spec.polygons, dx, dy, dw, dh);
+    ctx.fillStyle = spec.fillStyle;
+    ctx.strokeStyle = spec.strokeStyle;
+    ctx.lineWidth = spec.lineWidth;
+    ctx.setLineDash(spec.lineDash);
+    ctx.fill("evenodd");
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _tracePolygonsPath(ctx, polygons, dx, dy, dw, dh) {
+    for (const rings of polygons) {
       for (const ring of rings) {
         if (ring.length < 4) continue;
         ctx.moveTo(dx + ring[0] * dw, dy + ring[1] * dh);
@@ -585,6 +715,10 @@ export class SatelliteMap {
         ctx.closePath();
       }
     }
+  }
+
+  _traceSitePath(ctx, site, dx, dy, dw, dh) {
+    this._tracePolygonsPath(ctx, site.polygons, dx, dy, dw, dh);
   }
 
   _observeResize() {

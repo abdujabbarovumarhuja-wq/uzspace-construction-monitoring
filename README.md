@@ -59,13 +59,29 @@ Zero-dependency vanilla HTML/CSS/ES-module web workspace with no external CDNs, 
   - Dual-date HTML5 Canvas renderer (`Before · 2023-08-17`, `After · 2025-08-16`, and synchronized **Compare** swipe slider).
   - Precomputed zoom-level polygon caching for smooth pan/zoom across `3,350` sites.
   - Signal-category tabs (`All changes`, `Possible construction`: `2,567`, `Vegetation & other changes`: `783`), instant site ID/rank/type search, and site detail cards with plain-language `2023` / `2025` / `What changed?` summaries and spectral indices.
-  - Optional local layer switcher (`AI candidates`) that activates only when an optional precomputed GeoJSON (`handoff/map-data/yerdelta_rf_pure_v1.geojson`) is supplied locally, falling back non-destructively to `Rule-based · 3,350`.
-- **AI Imagery Explorer ([`web/demo/index.html`](web/demo/index.html)):**
-  - Side-by-side comparison viewer (`Original · 10 m`, `Bicubic`, and `ESA OpenSR`) with an accessible full-screen lightbox (`Escape`, backdrop click, focus restoration).
+  - **Two-Date Construction-Site Area Estimate & Date-Bound Contours ([`web/footprint-utils.js`](web/footprint-utils.js)):** Keeps detector **`Changed area`** strictly separate from **`Construction site area (imagery estimate)`**. Verified manual/visual contours in [`handoff/map-data/construction_site_footprints.geojson`](handoff/map-data/construction_site_footprints.geojson) (EPSG:32642 areas rounded to `100 m²`, WGS84 vectors) bind strictly to matching date imagery and compare-pane clip regions (`2023-08-17` cyan dashed contour renders only on `Before` / left compare pane; `2025-08-16` rose solid contour renders only on `After` / right compare pane; `Hide/Show site contours` toggle; unassessed sites display `Not assessed · Unmapped` with zero `area_m2` substitution, and the app runs cleanly if the GeoJSON is absent).
+    - Assessed clear example (`CHG-0008`, `1,308 m` outside validation/dev): `~37,800 m² (3.8 ha)` (`2023-08-17`) → `~407,300 m² (40.7 ha)` (`2025-08-16`), net change `+369,500 m² (+37.0 ha)`.
+    - Assessed zero example (`CHG-0216`): `0 m²` / `0 m²` (`0` net change in inspected clear agricultural window).
+    - Inspected ambiguous `null` examples (`CHG-0032`, `CHG-0146`, `RF-CHG-0035`): `Not assessed · Boundary unclear` (bare soil/grading or dense urban blocks unresolved at `10 m`).
+  - **Optional Experimental Random Forest Switch (`AI candidates`):** Activates only when an optional precomputed GeoJSON (`handoff/map-data/yerdelta_rf_pure_v1.geojson`) is supplied locally; otherwise displays a non-blocking notice and leaves `Rule-based · 3,350` active.
+- **Static AI Imagery Gallery ([`web/demo/index.html`](web/demo/index.html)):**
+  - Side-by-side comparison viewer (`Original · 10 m`, `Bicubic`, and `ESA OpenSR`) with an accessible full-screen lightbox (`Escape`, backdrop click, focus restoration). Uses graceful `image unavailable` placeholders when derived PNG crops are omitted locally.
   - Prominently tagged **`AI-ENHANCED PREVIEW · NOT USED FOR DETECTION`**.
 - **Synthetic Permit Check Demo ([`web/demo/permits.html`](web/demo/permits.html)):**
   - Demonstrates 2D polygon intersection (`>= 80%` overlap threshold) and date-window logic via [`web/demo/match.js`](web/demo/match.js) against illustrative rectangles in [`web/demo/demo_data.js`](web/demo/demo_data.js).
   - Prominently labeled **`SYNTHETIC PERMIT RECORDS · DEMO ONLY`** — all non-matching/expired outcomes stay strictly review-only (`No matching demo permit · Requires review`).
+
+---
+
+## ESA OpenSR & Random Forest Provenance (No Model Weights Committed)
+
+- **ESA OpenSR LDSR-S2 Reference (No Binary Included):** No model checkpoint, live inference backend, or pre-rendered OpenSR PNG tiles are committed in this repository. Official upstream metadata for reproducing optional visualization previews locally:
+  - **Upstream Repository & Config:** `https://github.com/ESAOpenSR/opensr-model` (`opensr_model/configs/config_10m.yaml`, `ckpt_version: "opensr-ldsrs2_v1_0_0.ckpt"`)
+  - **Official Hugging Face Model Repo:** `https://huggingface.co/simon-donike/RS-SR-LTDF` (commit `511900900f6b94e0315d47f21f2a9d988d9d238d`, MIT License)
+  - **Checkpoint URL:** `https://huggingface.co/simon-donike/RS-SR-LTDF/resolve/main/opensr-ldsrs2_v1_0_0.ckpt` (`1,130,715,795` bytes / ~1.05 GiB)
+  - **Verified LFS SHA-256:** `e2621e3912eb7c14867c3d20c9029607ba941be8e166dc09621860fcac27dc3a`
+  - **Scope Guardrail:** Synthetic super-resolution previews are illustrative visualizations only and are never used for detection or legal/permit status.
+- **Experimental Random Forest Extension (No Weights Included):** `RF_10m_Spectral_Neighborhood.joblib` weights and `yerdelta_rf_pure_v1.geojson` are intentionally omitted because public redistribution clearance, origin documentation, and serialized format compatibility for public release are not finalized. They remain a separate local experiment outside the frozen Challenge 2 baseline deliverables in `outputs/`.
 
 ---
 
@@ -76,10 +92,11 @@ Zero-dependency vanilla HTML/CSS/ES-module web workspace with no external CDNs, 
 | `pipeline/*.py`, `pipeline/config.json`, `pipeline/requirements.txt` | **Included** | Original reproducible pipeline code |
 | `web/*.html`, `web/*.css`, `web/*.js`, `web/demo/*.html`, `web/demo/*.js`, `web/LICENSES.md` | **Included** | Original UI source code (zero external URLs or secrets) |
 | `outputs/{summary_metrics.csv,validation_results.csv,review_queue.geojson,candidate_sites.gpkg}` | **Included** | Required Stage 1 official deliverables |
-| `tests/`, `handoff/DATA_ATTRIBUTION.md`, `README.md`, `.gitignore` | **Included** | Offline unit/schema/JS tests and provenance docs |
+| `handoff/map-data/construction_site_footprints.geojson`, `scripts/build_footprint_layer.py` | **Included** | Manual vector contours authored on Copernicus Sentinel-2B L2A with OSM ODbL context (regenerable locally from raw pack via `--mode map` + `build_footprint_layer.py`; UI also runs without it) |
+| `tests/` (`*.py`, `*.js`, `*.mjs`), `handoff/DATA_ATTRIBUTION.md`, `README.md`, `.gitignore` | **Included** | Offline unit/schema/JS/contour tests and provenance docs |
 | `UZSPACE_Antigravity_Input/` (raw Sentinel-2 TIFFs, SCL, GPKGs, PDF/DOCX) | **Omitted** | Challenge rule: never commit raw organizer data pack |
-| `handoff/map-data/{before.png,after.png,imagery.json,review_queue.geojson}` | **Omitted** | ~19.4 MB derived GeoTIFF PNGs from the local challenge pack; regenerate in seconds via `--mode map` |
-| `handoff/map-data/yerdelta_rf_pure_v1.geojson` | **Omitted** | Experimental offline Random Forest layer (training code external; unconfirmed public redistribution) |
+| `handoff/map-data/{before.png,after.png,imagery.json,review_queue.geojson}` | **Omitted** | ~19.4 MB derived GeoTIFF PNGs from the local challenge pack; regenerate locally via `--mode map` |
+| `handoff/map-data/yerdelta_rf_pure_v1.geojson` & `*.joblib` / `*.ckpt` weights | **Omitted** | Experimental offline RF output & model binaries (no weights or unconfirmed redistribution artifacts committed) |
 | `web/demo/imagery/*.png`, `web/demo/images/*.png` | **Omitted** | Derived Sentinel-2 TIFF crops and ESA OpenSR renders without audited third-party redistribution rights |
 | `.serena/`, `.venv/`, `review/`, `work/`, `release/`, `handoff/preview/`, internal docs, `*.zip`, `.env*` | **Omitted** | Local environments, dev/review scratch notes, screenshots, and archives |
 
@@ -94,13 +111,15 @@ python -m venv .venv
 # macOS/Linux:        source .venv/bin/activate
 pip install -r pipeline/requirements.txt
 ```
-*(Optional for JavaScript unit test: Node.js 18+.)*
+*(Optional for JavaScript & contour tests: Node.js 18+.)*
 
 ### 2. Run Offline Tests & Verify Frozen `outputs/` (No Organizer Data Needed)
 ```bash
 python -m unittest discover -s tests -v
 python -m pipeline.verify_outputs
 node tests/test_permit_demo.js
+node tests/test_footprint_math.mjs
+node tests/test_compare_contours.mjs
 ```
 `pipeline.verify_outputs` validates all four frozen `outputs/` files (`EPSG:32642` / `EPSG:4326`, `3,350` sites, `MMU >= 1,000 m²`, interior representative points, `status == "requires_review"`, Top-20 unique explanations, `26` validation rows, and forbidden-term guardrails) cleanly without requiring proprietary inputs.
 
@@ -115,6 +134,7 @@ node tests/test_permit_demo.js
 3. Generate `handoff/map-data/` (`before.png`, `after.png`, `imagery.json`, `review_queue.geojson`) without modifying frozen `outputs/`:
    ```bash
    python -m pipeline.run_pipeline --mode map
+   python scripts/build_footprint_layer.py
    python -m pipeline.verify_outputs --require-aoi --require-map-data
    ```
    *(To re-run the entire pipeline including regenerating `outputs/`, pass `--mode full`.)*

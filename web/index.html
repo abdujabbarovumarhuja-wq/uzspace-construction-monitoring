@@ -85,6 +85,14 @@
           <span class="swatch swatch-teal" aria-hidden="true"></span>
           <span>Selected</span>
         </div>
+        <div id="legend-fp-2023" class="legend-item legend-fp" hidden>
+          <span class="swatch swatch-fp-2023" aria-hidden="true"></span>
+          <span>Site 2023-08-17</span>
+        </div>
+        <div id="legend-fp-2025" class="legend-item legend-fp" hidden>
+          <span class="swatch swatch-fp-2025" aria-hidden="true"></span>
+          <span>Site 2025-08-16</span>
+        </div>
         <div class="scale-wrap">
           <span id="scale-line" class="scale-line" aria-hidden="true"></span>
           <span id="scale-label" class="mono">—</span>
@@ -183,6 +191,39 @@
             <span class="area-label">Changed area:</span>
             <span id="detail-area" class="mono">—</span>
           </p>
+
+          <section id="site-footprint-card" class="footprint-card" aria-label="Construction site area imagery estimate">
+            <div class="fp-head">
+              <span class="fp-kicker">Construction site area (imagery estimate)</span>
+              <span id="fp-status-pill" class="fp-pill is-unassessed">Not assessed · Unmapped</span>
+            </div>
+
+            <dl id="fp-grid" class="fp-grid">
+              <div class="fp-row">
+                <dt id="fp-date1-label" class="mono">2023-08-17</dt>
+                <dd id="fp-date1-val" class="mono">Not assessed</dd>
+              </div>
+              <div class="fp-row">
+                <dt id="fp-date2-label" class="mono">2025-08-16</dt>
+                <dd id="fp-date2-val" class="mono">Not assessed</dd>
+              </div>
+              <div class="fp-row fp-row-delta">
+                <dt>Net change (2025 − 2023)</dt>
+                <dd id="fp-delta-val" class="mono">— (Unmapped)</dd>
+              </div>
+            </dl>
+
+            <div id="fp-controls" class="fp-controls" hidden>
+              <div class="fp-swatches" aria-label="Construction site boundary legend">
+                <span class="fp-swatch-item"><span class="swatch swatch-fp-2023" aria-hidden="true"></span>2023 contour (cyan dashed)</span>
+                <span class="fp-swatch-item"><span class="swatch swatch-fp-2025" aria-hidden="true"></span>2025 contour (rose solid)</span>
+              </div>
+              <button type="button" id="btn-fp-toggle" class="btn btn-secondary btn-sm fp-toggle-btn" aria-pressed="true">Hide site contours</button>
+            </div>
+
+            <p id="fp-method-note" class="fp-note">Not assessed — manual two-date construction-site contours are added only for checked pilot examples.</p>
+            <p id="fp-meta-line" class="fp-meta" hidden></p>
+          </section>
 
           <div id="detail-signal-box" class="signal-box">
             <div class="signal-box-head">

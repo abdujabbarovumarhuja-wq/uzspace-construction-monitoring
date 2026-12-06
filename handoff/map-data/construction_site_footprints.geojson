@@ -1,0 +1,383 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "description": "Manual visual construction-site footprint estimates (EPSG:32642 area, WGS84 display geometry)",
+    "coverage_note": "Checked pilot sites only; unmapped sites intentionally report Not assessed and never copy detector area_m2.",
+    "pilot_clear_example": "CHG-0008 (rule)",
+    "zero_observed_example": "CHG-0216 (rule)"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              69.47921658130267,
+              41.283051818328495
+            ],
+            [
+              69.4798162806592,
+              41.283409630537356
+            ],
+            [
+              69.48089099467812,
+              41.283405146221384
+            ],
+            [
+              69.48160548376892,
+              41.283131926829796
+            ],
+            [
+              69.48172092143471,
+              41.28259097863757
+            ],
+            [
+              69.48159819911581,
+              41.28214110438182
+            ],
+            [
+              69.48111791148952,
+              41.28178280239433
+            ],
+            [
+              69.48051954151822,
+              41.28160514642254
+            ],
+            [
+              69.47956426637748,
+              41.28160912975311
+            ],
+            [
+              69.47908860502542,
+              41.2818813428916
+            ],
+            [
+              69.47897314679092,
+              41.28242228862199
+            ],
+            [
+              69.47921658130267,
+              41.283051818328495
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site_id": "CHG-0008",
+        "source_layer": "rule",
+        "observation_date": "2023-08-17",
+        "assessment_status": "delineated",
+        "area_utm_m2": 37800.0,
+        "area_raw_utm_m2": 37850.0,
+        "rounding_step_m2": 100,
+        "measurement_crs": "EPSG:32642",
+        "geometry_crs": "EPSG:4326",
+        "selection_role": "additional_clear_example_outside_validation",
+        "provenance": "Co-aligned Sentinel-2B 10m TIFFs (S2B_MSIL2A_20230817T061639_R034_T42TWL_20241023T145543 & S2B_MSIL2A_20250816T061629_R034_T42TWL_20250816T083133), RGB (B04/B03/B02) + FalseColor (B11/B08/B04), shared 2-98% stretch; 0 SCL/NoData pixels in inspected window",
+        "indicators": [
+          "enclosed_excavation_pit",
+          "graded_earthwork_berm",
+          "peripheral_fencing"
+        ],
+        "uncertainty": "Moderate (~+/-1 px / 10-15% edge uncertainty at 10 m)",
+        "null_reason": null,
+        "method_note": "Visual trace on raw 10m Sentinel-2 RGB+SWIR (additional large clear example 1,308 m outside validation/dev, not one of the 32nd-position candidates). Independent of the 75,900 m2 pixel-change polygon; physical surface footprint only, does not establish permit status."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              69.4807841437941,
+              41.285117065288574
+            ],
+            [
+              69.48459478467308,
+              41.28365984759666
+            ],
+            [
+              69.48374891508928,
+              41.282312242166036
+            ],
+            [
+              69.48303045876943,
+              41.28204502627759
+            ],
+            [
+              69.48481361086858,
+              41.280956600120554
+            ],
+            [
+              69.48564212239714,
+              41.27996225483972
+            ],
+            [
+              69.48539196434058,
+              41.27843199089344
+            ],
+            [
+              69.48466688067347,
+              41.277264036837394
+            ],
+            [
+              69.48264302849032,
+              41.27808323782916
+            ],
+            [
+              69.48156641579618,
+              41.27781751350324
+            ],
+            [
+              69.4803671076425,
+              41.2771019029901
+            ],
+            [
+              69.47667484462177,
+              41.27837833671775
+            ],
+            [
+              69.47752248730748,
+              41.27999622070506
+            ],
+            [
+              69.47885044364232,
+              41.28197241131984
+            ],
+            [
+              69.47897775721574,
+              41.28305281222966
+            ],
+            [
+              69.4799389932178,
+              41.28385950664714
+            ],
+            [
+              69.4807841437941,
+              41.285117065288574
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site_id": "CHG-0008",
+        "source_layer": "rule",
+        "observation_date": "2025-08-16",
+        "assessment_status": "delineated",
+        "area_utm_m2": 407300.0,
+        "area_raw_utm_m2": 407300.0,
+        "rounding_step_m2": 100,
+        "measurement_crs": "EPSG:32642",
+        "geometry_crs": "EPSG:4326",
+        "selection_role": "additional_clear_example_outside_validation",
+        "provenance": "Co-aligned Sentinel-2B 10m TIFFs (S2B_MSIL2A_20230817T061639_R034_T42TWL_20241023T145543 & S2B_MSIL2A_20250816T061629_R034_T42TWL_20250816T083133), RGB (B04/B03/B02) + FalseColor (B11/B08/B04), shared 2-98% stretch; 0 SCL/NoData pixels in inspected window",
+        "indicators": [
+          "multi_wing_buildings_north_block",
+          "internal_access_roads",
+          "concrete_foundation_pads",
+          "active_staging_yard",
+          "osm_highway_construction_context"
+        ],
+        "uncertainty": "Moderate (~+/-1 px / 10-15% boundary uncertainty at 10 m)",
+        "null_reason": null,
+        "method_note": "Visual trace on raw 10m Sentinel-2 RGB+SWIR (additional large clear example 1,308 m outside validation/dev, not one of the 32nd-position candidates). Independent of the 75,900 m2 pixel-change polygon; physical surface footprint only, does not establish permit status."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "site_id": "CHG-0216",
+        "source_layer": "rule",
+        "observation_date": "2023-08-17",
+        "assessment_status": "no_site_visible",
+        "area_utm_m2": 0.0,
+        "area_raw_utm_m2": 0.0,
+        "rounding_step_m2": 100,
+        "measurement_crs": "EPSG:32642",
+        "geometry_crs": "EPSG:4326",
+        "selection_role": "candidate_32_building_search_zero_observed",
+        "provenance": "Co-aligned Sentinel-2B 10m TIFFs (S2B_MSIL2A_20230817T061639_R034_T42TWL_20241023T145543 & S2B_MSIL2A_20250816T061629_R034_T42TWL_20250816T083133), RGB (B04/B03/B02) + FalseColor (B11/B08/B04), shared 2-98% stretch; 0 SCL/NoData pixels in inspected window",
+        "indicators": [
+          "irrigated_crop_fields",
+          "farm_track_boundaries"
+        ],
+        "uncertainty": "Low uncertainty (cloud-free, SCL=4/5, no construction visible in window)",
+        "null_reason": null,
+        "method_note": "Inspected clear 10m Sentinel-2 window (0 bad SCL/NoData pixels; #32 match in 'building' search): irrigated green crop fields on both dates with no construction-site features visible (0 m2). Physical check only; does not establish permit or legal status."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "site_id": "CHG-0216",
+        "source_layer": "rule",
+        "observation_date": "2025-08-16",
+        "assessment_status": "no_site_visible",
+        "area_utm_m2": 0.0,
+        "area_raw_utm_m2": 0.0,
+        "rounding_step_m2": 100,
+        "measurement_crs": "EPSG:32642",
+        "geometry_crs": "EPSG:4326",
+        "selection_role": "candidate_32_building_search_zero_observed",
+        "provenance": "Co-aligned Sentinel-2B 10m TIFFs (S2B_MSIL2A_20230817T061639_R034_T42TWL_20241023T145543 & S2B_MSIL2A_20250816T061629_R034_T42TWL_20250816T083133), RGB (B04/B03/B02) + FalseColor (B11/B08/B04), shared 2-98% stretch; 0 SCL/NoData pixels in inspected window",
+        "indicators": [
+          "irrigated_crop_fields",
+          "seasonal_vigor_change_only"
+        ],
+        "uncertainty": "Low uncertainty (cloud-free, SCL=4/5, no construction visible in window)",
+        "null_reason": null,
+        "method_note": "Inspected clear 10m Sentinel-2 window (0 bad SCL/NoData pixels; #32 match in 'building' search): irrigated green crop fields on both dates with no construction-site features visible (0 m2). Physical check only; does not establish permit or legal status."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "site_id": "CHG-0032",
+        "source_layer": "rule",
+        "observation_date": "2023-08-17",
+        "assessment_status": "boundary_unclear",
+        "area_utm_m2": null,
+        "area_raw_utm_m2": null,
+        "rounding_step_m2": 100,
+        "measurement_crs": "EPSG:32642",
+        "geometry_crs": "EPSG:4326",
+        "selection_role": "candidate_rank_32_and_pos_1_possible_construction",
+        "provenance": "Co-aligned Sentinel-2B 10m TIFFs (S2B_MSIL2A_20230817T061639_R034_T42TWL_20241023T145543 & S2B_MSIL2A_20250816T061629_R034_T42TWL_20250816T083133), RGB (B04/B03/B02) + FalseColor (B11/B08/B04), shared 2-98% stretch; 0 SCL/NoData pixels in inspected window",
+        "indicators": [
+          "unresolvable_at_10m_or_bare_soil_only"
+        ],
+        "uncertainty": "High / unresolvable boundary at 10 m",
+        "null_reason": "Rectangular pale earthwork/grading strip along field corridor without resolved buildings or foundation infrastructure at 10 m (0 OSM buildings in 400 m); bare soil alone is not counted as construction.",
+        "method_note": "Inspected on raw 10m TIFFs (2023-08-17): Rectangular pale earthwork/grading strip along field corridor without resolved buildings or foundation infrastructure at 10 m (0 OSM buildings in 400 m); bare soil alone is not counted as construction. Physical check only; no legal claim."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "site_id": "CHG-0032",
+        "source_layer": "rule",
+        "observation_date": "2025-08-16",
+        "assessment_status": "boundary_unclear",
+        "area_utm_m2": null,
+        "area_raw_utm_m2": null,
+        "rounding_step_m2": 100,
+        "measurement_crs": "EPSG:32642",
+        "geometry_crs": "EPSG:4326",
+        "selection_role": "candidate_rank_32_and_pos_1_possible_construction",
+        "provenance": "Co-aligned Sentinel-2B 10m TIFFs (S2B_MSIL2A_20230817T061639_R034_T42TWL_20241023T145543 & S2B_MSIL2A_20250816T061629_R034_T42TWL_20250816T083133), RGB (B04/B03/B02) + FalseColor (B11/B08/B04), shared 2-98% stretch; 0 SCL/NoData pixels in inspected window",
+        "indicators": [
+          "unresolvable_at_10m_or_bare_soil_only"
+        ],
+        "uncertainty": "High / unresolvable boundary at 10 m",
+        "null_reason": "Rectangular pale earthwork/grading strip along field corridor without resolved buildings or foundation infrastructure at 10 m (0 OSM buildings in 400 m); bare soil alone is not counted as construction.",
+        "method_note": "Inspected on raw 10m TIFFs (2025-08-16): Rectangular pale earthwork/grading strip along field corridor without resolved buildings or foundation infrastructure at 10 m (0 OSM buildings in 400 m); bare soil alone is not counted as construction. Physical check only; no legal claim."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "site_id": "CHG-0146",
+        "source_layer": "rule",
+        "observation_date": "2023-08-17",
+        "assessment_status": "boundary_unclear",
+        "area_utm_m2": null,
+        "area_raw_utm_m2": null,
+        "rounding_step_m2": 100,
+        "measurement_crs": "EPSG:32642",
+        "geometry_crs": "EPSG:4326",
+        "selection_role": "candidate_pos_32_possible_construction_array",
+        "provenance": "Co-aligned Sentinel-2B 10m TIFFs (S2B_MSIL2A_20230817T061639_R034_T42TWL_20241023T145543 & S2B_MSIL2A_20250816T061629_R034_T42TWL_20250816T083133), RGB (B04/B03/B02) + FalseColor (B11/B08/B04), shared 2-98% stretch; 0 SCL/NoData pixels in inspected window",
+        "indicators": [
+          "unresolvable_at_10m_or_bare_soil_only"
+        ],
+        "uncertainty": "High / unresolvable boundary at 10 m",
+        "null_reason": "Uniform cleared bare soil lot bordering existing village houses with no resolvable excavation pit, internal roads, or foundation blocks at 10 m.",
+        "method_note": "Inspected on raw 10m TIFFs (2023-08-17): Uniform cleared bare soil lot bordering existing village houses with no resolvable excavation pit, internal roads, or foundation blocks at 10 m. Physical check only; no legal claim."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "site_id": "CHG-0146",
+        "source_layer": "rule",
+        "observation_date": "2025-08-16",
+        "assessment_status": "boundary_unclear",
+        "area_utm_m2": null,
+        "area_raw_utm_m2": null,
+        "rounding_step_m2": 100,
+        "measurement_crs": "EPSG:32642",
+        "geometry_crs": "EPSG:4326",
+        "selection_role": "candidate_pos_32_possible_construction_array",
+        "provenance": "Co-aligned Sentinel-2B 10m TIFFs (S2B_MSIL2A_20230817T061639_R034_T42TWL_20241023T145543 & S2B_MSIL2A_20250816T061629_R034_T42TWL_20250816T083133), RGB (B04/B03/B02) + FalseColor (B11/B08/B04), shared 2-98% stretch; 0 SCL/NoData pixels in inspected window",
+        "indicators": [
+          "unresolvable_at_10m_or_bare_soil_only"
+        ],
+        "uncertainty": "High / unresolvable boundary at 10 m",
+        "null_reason": "Uniform cleared bare soil lot bordering existing village houses with no resolvable excavation pit, internal roads, or foundation blocks at 10 m.",
+        "method_note": "Inspected on raw 10m TIFFs (2025-08-16): Uniform cleared bare soil lot bordering existing village houses with no resolvable excavation pit, internal roads, or foundation blocks at 10 m. Physical check only; no legal claim."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "site_id": "RF-CHG-0035",
+        "source_layer": "ai",
+        "observation_date": "2023-08-17",
+        "assessment_status": "boundary_unclear",
+        "area_utm_m2": null,
+        "area_raw_utm_m2": null,
+        "rounding_step_m2": 100,
+        "measurement_crs": "EPSG:32642",
+        "geometry_crs": "EPSG:4326",
+        "selection_role": "candidate_pos_32_ai_possible_construction_array",
+        "provenance": "Co-aligned Sentinel-2B 10m TIFFs (S2B_MSIL2A_20230817T061639_R034_T42TWL_20241023T145543 & S2B_MSIL2A_20250816T061629_R034_T42TWL_20250816T083133), RGB (B04/B03/B02) + FalseColor (B11/B08/B04), shared 2-98% stretch; 0 SCL/NoData pixels in inspected window",
+        "indicators": [
+          "unresolvable_at_10m_or_bare_soil_only"
+        ],
+        "uncertainty": "High / unresolvable boundary at 10 m",
+        "null_reason": "Dense pre-existing residential blocks on both dates; 10 m Sentinel-2 pixels do not resolve a distinct active construction compound boundary.",
+        "method_note": "Inspected on raw 10m TIFFs (2023-08-17): Dense pre-existing residential blocks on both dates; 10 m Sentinel-2 pixels do not resolve a distinct active construction compound boundary. Physical check only; no legal claim."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "site_id": "RF-CHG-0035",
+        "source_layer": "ai",
+        "observation_date": "2025-08-16",
+        "assessment_status": "boundary_unclear",
+        "area_utm_m2": null,
+        "area_raw_utm_m2": null,
+        "rounding_step_m2": 100,
+        "measurement_crs": "EPSG:32642",
+        "geometry_crs": "EPSG:4326",
+        "selection_role": "candidate_pos_32_ai_possible_construction_array",
+        "provenance": "Co-aligned Sentinel-2B 10m TIFFs (S2B_MSIL2A_20230817T061639_R034_T42TWL_20241023T145543 & S2B_MSIL2A_20250816T061629_R034_T42TWL_20250816T083133), RGB (B04/B03/B02) + FalseColor (B11/B08/B04), shared 2-98% stretch; 0 SCL/NoData pixels in inspected window",
+        "indicators": [
+          "unresolvable_at_10m_or_bare_soil_only"
+        ],
+        "uncertainty": "High / unresolvable boundary at 10 m",
+        "null_reason": "Dense pre-existing residential blocks on both dates; 10 m Sentinel-2 pixels do not resolve a distinct active construction compound boundary.",
+        "method_note": "Inspected on raw 10m TIFFs (2025-08-16): Dense pre-existing residential blocks on both dates; 10 m Sentinel-2 pixels do not resolve a distinct active construction compound boundary. Physical check only; no legal claim."
+      }
+    }
+  ]
+}

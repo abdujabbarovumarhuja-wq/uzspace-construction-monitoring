@@ -54,6 +54,7 @@ handoff/validation_diagnostics.csv
 handoff/map-data/*.png
 handoff/map-data/*.json
 handoff/map-data/*.geojson
+!handoff/map-data/construction_site_footprints.geojson
 web/demo/imagery/*.png
 web/demo/images/*.png
 *.zip

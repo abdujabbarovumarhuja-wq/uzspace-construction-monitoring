@@ -1,8 +1,14 @@
 import { SatelliteMap } from "./map-engine.js";
 import { CompareView } from "./compare-view.js";
+import {
+  buildFootprintLookup,
+  formatFootprintSummary,
+  getFootprintForSite,
+} from "./footprint-utils.js";
 
 const DEFAULT_DATA_BASE = "../handoff/map-data";
 const DEFAULT_AI_FILENAME = "yerdelta_rf_pure_v1.geojson";
+const DEFAULT_FOOTPRINT_FILENAME = "construction_site_footprints.geojson";
 const EXAMPLE_SITE_BY_LAYER = {
   rule: "CHG-0078",
   ai: "RF-CHG-0001",
@@ -19,6 +25,7 @@ const MAX_SEARCH_RENDER = 50;
 const params = new URLSearchParams(window.location.search);
 const dataBase = (params.get("data") || DEFAULT_DATA_BASE).replace(/\/+$/, "");
 const aiGeojsonUrl = (params.get("ai") || `${dataBase}/${DEFAULT_AI_FILENAME}`).trim();
+const footprintGeojsonUrl = (params.get("footprints") || `${dataBase}/${DEFAULT_FOOTPRINT_FILENAME}`).trim();
 
 const VALIDATION_EXAMPLES = {
   "CHG-0078": {
@@ -78,6 +85,19 @@ const els = {
   detailValidationTag: document.getElementById("detail-validation-tag"),
   detailLayerNote: document.getElementById("detail-layer-note"),
   detailArea: document.getElementById("detail-area"),
+  fpCard: document.getElementById("site-footprint-card"),
+  fpStatusPill: document.getElementById("fp-status-pill"),
+  fpDate1Label: document.getElementById("fp-date1-label"),
+  fpDate1Val: document.getElementById("fp-date1-val"),
+  fpDate2Label: document.getElementById("fp-date2-label"),
+  fpDate2Val: document.getElementById("fp-date2-val"),
+  fpDeltaVal: document.getElementById("fp-delta-val"),
+  fpControls: document.getElementById("fp-controls"),
+  btnFpToggle: document.getElementById("btn-fp-toggle"),
+  fpMethodNote: document.getElementById("fp-method-note"),
+  fpMetaLine: document.getElementById("fp-meta-line"),
+  legendFp2023: document.getElementById("legend-fp-2023"),
+  legendFp2025: document.getElementById("legend-fp-2025"),
   detailSignalBadge: document.getElementById("detail-signal-badge"),
   detailSignalWhy: document.getElementById("detail-signal-why"),
   detail2023: document.getElementById("detail-2023"),
@@ -119,6 +139,9 @@ let allSites = [];
 let selectedSiteId = null;
 let currentMode = "after";
 let outlinesVisible = true;
+let footprintsVisible = true;
+let footprintLookup = new Map();
+let imageryMeta = { period_1: "2023-08-17", period_2: "2025-08-16" };
 let compareView = null;
 
 const map = new SatelliteMap(els.canvas, {
@@ -457,14 +480,68 @@ function updateLayerChrome() {
       : `Search ${catLabel} (e.g. ${placeholderExample})`;
 }
 
+function syncFootprintLegend(summary) {
+  const showLegend = Boolean(footprintsVisible && summary && summary.hasContours);
+  els.legendFp2023.hidden = !(showLegend && summary.geom2023);
+  els.legendFp2025.hidden = !(showLegend && summary.geom2025);
+}
+
+function renderSiteFootprintCard(site) {
+  const record = site ? getFootprintForSite(footprintLookup, activeLayer, site.id) : null;
+  const period1 = (site && site.props && site.props.period_1) || imageryMeta.period_1 || "2023-08-17";
+  const period2 = (site && site.props && site.props.period_2) || imageryMeta.period_2 || "2025-08-16";
+  const summary = formatFootprintSummary(record, { period1, period2 });
+
+  els.fpStatusPill.textContent = summary.badgeText;
+  els.fpStatusPill.className = `fp-pill is-${summary.tone}`;
+  els.fpDate1Label.textContent = summary.date1;
+  els.fpDate1Val.textContent = summary.val1Text;
+  els.fpDate2Label.textContent = summary.date2;
+  els.fpDate2Val.textContent = summary.val2Text;
+  els.fpDeltaVal.textContent = summary.deltaText;
+  els.fpMethodNote.textContent = summary.methodNote;
+
+  if (summary.metaText) {
+    els.fpMetaLine.textContent = summary.metaText;
+    els.fpMetaLine.hidden = false;
+  } else {
+    els.fpMetaLine.textContent = "";
+    els.fpMetaLine.hidden = true;
+  }
+
+  els.fpControls.hidden = !summary.hasContours;
+  if (summary.hasContours) {
+    els.btnFpToggle.textContent = footprintsVisible ? "Hide site contours" : "Show site contours";
+    els.btnFpToggle.setAttribute("aria-pressed", String(footprintsVisible));
+    map.setActiveFootprint({
+      siteId: site.id,
+      sourceLayer: activeLayer,
+      geom2023: summary.geom2023,
+      geom2025: summary.geom2025,
+      area2023: summary.area2023,
+      area2025: summary.area2025,
+    });
+  } else {
+    map.setActiveFootprint(null);
+  }
+  syncFootprintLegend(summary);
+  return summary;
+}
+
 function applyActiveView() {
   const view = getActiveView();
   if (!view) return;
   allSites = view.sites;
+  map.setActiveFootprint(null);
   map.setActiveLayer(view);
 
   if (selectedSiteId && !view.siteById.has(selectedSiteId)) {
     clearSelection();
+  } else if (selectedSiteId) {
+    const stillHere = view.siteById.get(selectedSiteId);
+    renderSiteFootprintCard(stillHere || null);
+  } else {
+    syncFootprintLegend(null);
   }
 
   updateLayerChrome();
@@ -579,11 +656,18 @@ function scrollButtonInsidePanel(btn) {
 }
 
 function selectSite(siteId, { zoomToSite = true, scrollList = false, openCompare = true } = {}) {
+  const targetSite =
+    (map.siteById && map.siteById.get(siteId)) || allSites.find((s) => s.id === siteId) || null;
+  if (!targetSite) return;
+
+  // Bind matching site footprint BEFORE focusSite so zoom fits full 2023+2025 extent if delineated
+  renderSiteFootprintCard(targetSite);
+
   const site = zoomToSite
     ? map.focusSite(siteId)
     : openCompare || currentMode === "compare"
       ? map.centerOnSite(siteId)
-      : allSites.find((s) => s.id === siteId);
+      : targetSite;
   if (!site) return;
   if (!zoomToSite && !(openCompare || currentMode === "compare")) map.setSelected(site.id);
   selectedSiteId = site.id;
@@ -652,9 +736,11 @@ function selectSite(siteId, { zoomToSite = true, scrollList = false, openCompare
 
 function clearSelection() {
   selectedSiteId = null;
+  map.setActiveFootprint(null);
   map.setSelected(null);
   compareView.onSiteChange(null);
   els.detailCard.hidden = true;
+  syncFootprintLegend(null);
   for (const btn of els.queueList.querySelectorAll(".queue-item-btn")) {
     btn.classList.remove("is-selected");
     btn.removeAttribute("aria-current");
@@ -846,6 +932,16 @@ function wireControls() {
     els.btnOutlines.setAttribute("aria-pressed", String(!outlinesVisible));
   });
 
+  els.btnFpToggle.addEventListener("click", () => {
+    footprintsVisible = !footprintsVisible;
+    map.setFootprintVisible(footprintsVisible);
+    els.btnFpToggle.textContent = footprintsVisible ? "Hide site contours" : "Show site contours";
+    els.btnFpToggle.setAttribute("aria-pressed", String(footprintsVisible));
+    const cur = selectedSiteId ? allSites.find((s) => s.id === selectedSiteId) : null;
+    if (cur) renderSiteFootprintCard(cur);
+    else syncFootprintLegend(null);
+  });
+
   els.btnFit.addEventListener("click", () => map.fitAll());
   els.btnZoomIn.addEventListener("click", () => map.zoomBy(1.4));
   els.btnZoomOut.addEventListener("click", () => map.zoomBy(1 / 1.4));
@@ -936,6 +1032,17 @@ async function init() {
     return;
   }
 
+  try {
+    const fpResp = await fetch(footprintGeojsonUrl);
+    if (fpResp.ok) {
+      const fpGeojson = await fpResp.json();
+      footprintLookup = buildFootprintLookup(fpGeojson);
+    }
+  } catch {
+    footprintLookup = new Map();
+  }
+
+  imageryMeta = imagery;
   const rawRuleLayer = map.setData({ imagery, beforeImg, afterImg, geojson });
   layerCache.rule = buildLayerBundle(rawRuleLayer);
   compareView.setDates(imagery.period_1, imagery.period_2);

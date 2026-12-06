@@ -394,6 +394,7 @@ export class CompareView {
       const vMinV = map.centerV + (pane.y - pane.cy) / dh;
       const vMaxV = map.centerV + (pane.y + pane.h - pane.cy) / dh;
 
+      const footprintDate = pane.id === "left" ? "before" : "after";
       map.drawOverlaysForView(ctx, {
         dx,
         dy,
@@ -404,6 +405,7 @@ export class CompareView {
         vMaxU,
         vMinV,
         vMaxV,
+        footprintDate,
       });
 
       ctx.restore();
